@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Lucy and Conrad’s Wedding · 12 December 2026. Share your photos and videos with the happy couple.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#365d48">
+  <title>Lucy and Conrad’s Wedding · Share your moments</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg class="static-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H3v13h18V7h-4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><path d="M21 13v8H3V3h10M3 16l5-5 8 10m-3-5 3-3 5 5M19 2v8m-4-4h8"/><circle cx="8" cy="7" r="1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="loader" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-8-8"/></symbol>
+</defs></svg>
+<div class="site-shell">
+  <header class="site-header"><a data-home href="./" class="brand"><span class="brand-icon"><svg class="icon"><use href="#camera"/></svg></span> wedding moments<span class="brand-period">.</span></a><span class="header-note"><svg class="icon" width="14"><use href="#heart"/></svg> Made for memories</span></header>
+  <main>
+    <section class="wedding-banner"><span class="eyebrow"><span></span> THE WEDDING COLLECTION</span><div class="banner-title"><span class="little-flower" aria-hidden="true">✳</span><h1 id="wedding-title">Lucy and Conrad’s Wedding</h1><span class="little-flower" aria-hidden="true">✳</span></div><p id="wedding-date">12 December 2026</p></section>
+    <div class="main-grid">
+      <section class="upload-column" aria-labelledby="upload-title">
+        <div class="intro"><span class="eyebrow green">YOUR CAMERA ROLL, OUR FAVOURITE MEMORIES</span><h2 id="upload-title">The day, through<br><em>your eyes.</em><span class="intro-heart" aria-hidden="true">♡</span></h2><p id="wedding-message">From the happy tears to the questionable dance moves — we'd love to see the day through your eyes.</p></div>
+        <div class="upload-card">
+          <div class="upload-card-heading"><span class="small-icon"><svg class="icon"><use href="#image"/></svg></span><div><h3 id="card-title">Share your moments</h3><p id="card-description">Every angle. Every happy accident. Every memory.</p></div></div>
+          <div id="success" class="success-panel" hidden role="status"><span class="success-icon"><svg class="icon large-icon"><use href="#check"/></svg></span><h3>Thank you for being part of it.</h3><p id="success-count"></p><button type="button" class="secondary-button" id="share-more">Share more moments</button></div>
+          <div id="upload-form">
+            <input id="file-input" type="file" accept="image/*,video/*,.heic,.heif,.mov,.m4v" multiple class="visually-hidden" aria-label="Choose wedding photos and videos">
+            <button type="button" id="choose-files" class="dropzone"><span class="drop-icon"><svg class="icon large-icon"><use href="#upload"/></svg><span class="drop-spark" aria-hidden="true">✦</span></span><strong id="drop-title">Your best moments belong here</strong><span>Tap to choose photos &amp; videos</span><span class="drop-desktop">or drop them right here</span><span class="choose-button"><svg class="icon"><use href="#image"/></svg> Choose photos &amp; videos</span><small>Photos &amp; videos · Up to 2 GB per file</small></button>
+            <div id="selection" class="selection" hidden><div class="selection-heading"><strong id="selection-count"></strong><span id="selection-size"></span></div><ul id="file-list" class="file-list"></ul></div>
+            <label class="name-label" for="guest-name">Your name <span>(optional)</span></label><input id="guest-name" class="text-input" placeholder="Let us know who was behind the camera" autocomplete="name" maxlength="80">
+            <p id="notice" class="notice" role="alert" hidden></p>
+            <button type="button" id="upload-button" class="primary-button upload-button" disabled><svg class="icon"><use href="#heart"/></svg><span>Share the love</span></button>
+            <p id="upload-status" class="upload-hint" role="status">Checking the wedding album…</p>
+            <button type="button" class="text-button" id="refresh-album" hidden>Try checking the album again</button>
+            <p class="privacy-note"><svg class="icon" style="width:13px;height:13px"><use href="#lock"/></svg> Only the couple can see what you share.</p>
+          </div>
+        </div>
+        <div class="below-note"><span aria-hidden="true">✳</span><p>The blurry ones. The candid ones. The <em>“you had to be there”</em> ones.<br>We want them all.</p></div>
+      </section>
+      <aside class="story-column">
+        <div class="photo-story" aria-hidden="true"><div class="photo-back"><div class="photo-image photo-dance"></div><span>one more song, always</span></div><div class="photo-front"><span class="tape"></span><div class="photo-image photo-wedding"></div><div class="photo-caption">all the love, all the little moments <svg class="icon"><use href="#heart"/></svg></div></div><span class="handwritten">the moments<br>in between <span>♡</span></span><span class="story-star">✧</span></div>
+        <div class="how-it-works"><span class="eyebrow green">A LITTLE CAMERA-ROLL KINDNESS</span><h3>Three taps. A lifetime of memories.</h3><div class="step"><span><svg class="icon"><use href="#image"/></svg></span><div><strong>Pick your favourites</strong><p>Photos, videos, and everything in between.</p></div></div><div class="step"><span><svg class="icon"><use href="#upload"/></svg></span><div><strong>Send a little love</strong><p>Share them here. No app or account needed.</p></div></div><div class="step"><span><svg class="icon"><use href="#heart"/></svg></span><div><strong>Make our day, all over again</strong><p>Your moments go straight to our private album.</p></div></div></div>
+        <div class="little-note"><span aria-hidden="true">✧</span><p>Still making memories?<br>Come back and add more anytime.</p></div>
+      </aside>
+    </div>
+    <section class="faq-section"><span class="eyebrow green">A COUPLE OF LITTLE THINGS</span><h2>Good to know</h2>
+      <details class="faq-item"><summary>Do I need an app or a Google account?<svg class="icon"><use href="#chevron"/></svg></summary><p>Nope. Just choose photos and videos from your phone and share them here. There’s nothing to install and no guest account to create.</p></details>
+      <details class="faq-item"><summary>Who can see my photos and videos?<svg class="icon"><use href="#chevron"/></svg></summary><p>Only the couple can access the wedding folder. Other guests can upload their moments, but can’t browse or delete your files.</p></details>
+      <details class="faq-item"><summary>Can I upload videos or come back later?<svg class="icon"><use href="#chevron"/></svg></summary><p>Absolutely. Photos and videos up to 2 GB each are welcome. Keep the page open until uploads finish. If your connection drops, tap Retry to continue; if you close the page, you’ll need to select the unfinished files again. Save the guest link to return while uploads are open.</p></details>
+    </section>
+    <noscript><p class="notice">Please enable JavaScript in your browser to select and upload photos and videos.</p></noscript>
+  </main>
+  <footer class="site-footer"><a data-home href="./" class="brand"><svg class="icon"><use href="#camera"/></svg> wedding moments<span class="brand-period">.</span></a><span>A little piece of the day. Yours to share.</span><a data-privacy href="./privacy.html" class="organiser-link">Privacy &amp; data</a></footer>
+</div>
+</body></html>

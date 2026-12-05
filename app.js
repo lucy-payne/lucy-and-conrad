@@ -4,7 +4,8 @@ import "./navigation.js";
 
 const byId=id=>document.getElementById(id);
 const ui={input:byId("file-input"),choose:byId("choose-files"),selection:byId("selection"),list:byId("file-list"),guest:byId("guest-name"),upload:byId("upload-button"),status:byId("upload-status"),notice:byId("notice"),success:byId("success"),form:byId("upload-form"),refresh:byId("refresh-album")};
-const event=new URL(location.href).searchParams.get("event")||"";
+let event=new URL(location.href).searchParams.get("event")||"";
+let accessExpiresAt=0,accessRequest=null;
 let items=[],busy=false,config=null,configFailed=false;
 const rows=new Map();
 const size=bytes=>bytes<1048576?`${Math.ceil(bytes/1024)} KB`:`${(bytes/1048576).toFixed(1)} MB`;
@@ -18,6 +19,15 @@ async function api(path,options={}) {
     if(!response.ok)throw new Error(body.error||"Please try again.");
     return body;
   } finally {clearTimeout(timeout);}
+}
+
+async function ensureGuestAccess() {
+  if(event&&(!accessExpiresAt||accessExpiresAt>Date.now()+60000))return event;
+  if(!accessRequest)accessRequest=api("guest/session",{method:"POST"}).then(result=>{
+    if(typeof result.pass!=="string"||!result.pass||!Number.isSafeInteger(result.expiresAt)||result.expiresAt<=Date.now())throw new Error("Could not prepare uploads. Select Check again to retry.");
+    event=result.pass;accessExpiresAt=result.expiresAt;return event;
+  }).finally(()=>{accessRequest=null;});
+  return accessRequest;
 }
 
 function updateControls() {
@@ -39,10 +49,10 @@ function updateControls() {
   ui.refresh.hidden=!configFailed||busy;
   ui.status.hidden=!busy&&!!config?.connected&&!!config?.open&&!!event&&!configFailed;
   if(busy)ui.status.textContent=`${done} of ${items.length} files uploaded.`;
-  else if(configFailed)ui.status.textContent="Could not check upload availability. Select Check again to retry.";
+  else if(configFailed)ui.status.textContent="Could not prepare uploads. Select Check again to retry.";
   else if(!config)ui.status.textContent="Checking upload availability…";
   else if(!config.connected||!config.open)ui.status.textContent="Uploads are currently closed. Please try again later.";
-  else if(!event)ui.status.textContent="Scan the wedding QR code or use the couple’s guest link to upload.";
+  else if(!event)ui.status.textContent="Preparing upload access…";
   else ui.status.textContent="Keep this page open until the upload is complete.";
   for(const item of items)renderItem(item);
 }
@@ -95,7 +105,7 @@ function sendChunk(item,offset) {
 }
 
 async function uploadAll() {
-  if(busy||!event||!config?.connected||!config?.open)return;
+  if(busy||!config?.connected||!config?.open)return;
   busy=true;notice();updateControls();let wake;
   try {
     try{wake=await navigator.wakeLock?.request("screen");}catch{}
@@ -103,6 +113,7 @@ async function uploadAll() {
       if(item.status==="done")continue;
       item.status="uploading";item.error="";renderItem(item);
       try {
+        await ensureGuestAccess();
         if(!item.session) {
           const result=await api("upload/start",{method:"POST",headers:{"Content-Type":"application/json","x-wedding-event":event},body:JSON.stringify({name:item.file.name,size:item.file.size,type:item.file.type,guest:ui.guest.value,batch:item.id,index:0})});item.session=result.session;
         } else {
@@ -111,6 +122,7 @@ async function uploadAll() {
         }
         let finished=false;
         while(item.offset<item.file.size) {
+          await ensureGuestAccess();
           const previous=item.offset,result=await sendChunk(item,previous);
           if(!result.done&&result.offset<=previous)throw new Error("The upload paused. Tap Retry to continue.");
           item.offset=result.offset;item.progress=Math.min(99,Math.round(item.offset/item.file.size*100));renderItem(item);
@@ -129,6 +141,7 @@ async function loadConfig() {
   configFailed=false;ui.refresh.disabled=true;updateControls();
   try {
     config=await api("config");
+    if(config.open&&config.connected)await ensureGuestAccess();
     const title=config.title.replace(/\bwedding\b/gi,"Wedding");byId("wedding-title").textContent=title;document.title=`${title} · Photos and videos`;
     byId("wedding-date").textContent=config.date?new Date(`${config.date}T12:00:00`).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
   } catch {config=null;configFailed=true;}

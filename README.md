@@ -10,7 +10,7 @@ The guest page calls a separately hosted upload service defined in `config.js`. 
 
 ## Before sharing
 
-Use the owner setup page to connect Google Drive and enable uploads. Download the updated QR code or copy its **guest link**; this includes the event capability required to upload. Visiting the bare GitHub Pages URL shows the page but does not grant upload access. Do not commit an event capability to this public repository.
+Use the owner setup page to connect Google Drive and enable uploads. The QR code, full guest link and plain GitHub Pages address all support uploads while the organiser has enabled them. The plain page obtains a temporary, encrypted upload pass automatically; it is held in browser memory and refreshed when needed. It is not added to the URL or stored in this repository. Existing invitation links still work.
 
 The owner setup remains at https://wedding-moments-lucy.toprhea32.chatgpt.site/admin. Only the organiser needs that address or ChatGPT sign-in. Guest photos are not stored on GitHub.
 

@@ -129,7 +129,7 @@ async function loadConfig() {
   configFailed=false;ui.refresh.disabled=true;updateControls();
   try {
     config=await api("config");
-    const title=config.title.replace(/\bWedding\b/g,"wedding");byId("wedding-title").textContent=title;document.title=`${title} · Photos and videos`;
+    const title=config.title.replace(/\bwedding\b/gi,"Wedding");byId("wedding-title").textContent=title;document.title=`${title} · Photos and videos`;
     byId("wedding-date").textContent=config.date?new Date(`${config.date}T12:00:00`).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
   } catch {config=null;configFailed=true;}
   finally {ui.refresh.disabled=false;updateControls();}

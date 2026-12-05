@@ -7,7 +7,6 @@ const ui={input:byId("file-input"),choose:byId("choose-files"),selection:byId("s
 const event=new URL(location.href).searchParams.get("event")||"";
 let items=[],busy=false,config=null,configFailed=false;
 const rows=new Map();
-const icon=(name,extra="")=>`<svg class="icon ${extra}" aria-hidden="true"><use href="#${name}"/></svg>`;
 const size=bytes=>bytes<1048576?`${Math.ceil(bytes/1024)} KB`:`${(bytes/1048576).toFixed(1)} MB`;
 function notice(message="") {ui.notice.textContent=message;ui.notice.hidden=!message;}
 
@@ -25,24 +24,26 @@ function updateControls() {
   const done=items.filter(item=>item.status==="done").length;
   const finished=items.length>0&&done===items.length;
   ui.form.hidden=finished;ui.success.hidden=!finished;
-  byId("card-title").textContent=finished?"A little love, delivered.":"Share your moments";
-  byId("card-description").textContent=finished?"Your memories are safely in the couple’s Google Drive.":"Every angle. Every happy accident. Every memory.";
-  byId("success-count").textContent=`${done} ${done===1?"memory":"memories"} shared with the happy couple.`;
+  byId("card-title").textContent=finished?"Upload complete":"Upload photos and videos";
+  byId("card-description").hidden=finished;
+  byId("card-description").textContent=finished?"Your files have been saved.":"Choose your files, then select Upload. Keep this page open until the upload is complete.";
+  byId("success-count").textContent=`${done} ${done===1?"file":"files"} uploaded.`;
   ui.choose.disabled=busy;ui.input.disabled=busy;ui.guest.disabled=busy;
   ui.upload.disabled=busy||!items.length||!config?.open||!config?.connected||!event;
   const failed=items.some(item=>item.status==="error");
-  ui.upload.innerHTML=busy?`${icon("loader","spin")}<span>Sharing your moments…</span>`:failed?`${icon("upload")}<span>Retry unfinished uploads</span>`:`${icon("heart")}<span>Share ${items.length?`${items.length} ${items.length===1?"moment":"moments"}`:"the love"}</span>`;
+  ui.upload.textContent=busy?"Uploading…":failed?"Retry unfinished uploads":items.length?`Upload ${items.length} ${items.length===1?"file":"files"}`:"Upload";
   ui.selection.hidden=!items.length;
-  byId("selection-count").textContent=`${items.length} ${items.length===1?"moment":"moments"} selected`;
+  byId("selection-count").textContent=`${items.length} ${items.length===1?"file":"files"} selected`;
   byId("selection-size").textContent=size(items.reduce((total,item)=>total+item.file.size,0));
-  byId("drop-title").textContent=items.length?"Add a few more?":"Your best moments belong here";
+  byId("drop-title").textContent=items.length?"Add more files":"Choose photos and videos";
   ui.refresh.hidden=!configFailed||busy;
-  if(busy)ui.status.textContent=`Keep this page open until all uploads finish. ${done} of ${items.length} saved.`;
-  else if(configFailed)ui.status.textContent="We couldn’t reach the album. Try checking again below.";
-  else if(!config)ui.status.textContent="Checking the wedding album…";
-  else if(!config.connected||!config.open)ui.status.textContent="The couple is getting the album ready. You can choose your photos now and upload when it opens.";
+  ui.status.hidden=!busy&&!!config?.connected&&!!config?.open&&!!event&&!configFailed;
+  if(busy)ui.status.textContent=`${done} of ${items.length} files uploaded.`;
+  else if(configFailed)ui.status.textContent="Could not check upload availability. Select Check again to retry.";
+  else if(!config)ui.status.textContent="Checking upload availability…";
+  else if(!config.connected||!config.open)ui.status.textContent="Uploads are currently closed. Please try again later.";
   else if(!event)ui.status.textContent="Scan the wedding QR code or use the couple’s guest link to upload.";
-  else ui.status.textContent="Ready when you are. Keep this page open while your memories upload.";
+  else ui.status.textContent="Keep this page open until the upload is complete.";
   for(const item of items)renderItem(item);
 }
 
@@ -50,7 +51,7 @@ function renderItem(item) {
   let row=rows.get(item.id);
   if(!row) {
     row=document.createElement("li");row.className="file-item";
-    row.innerHTML=`<div class="file-preview">${icon(mediaType(item.file.name,item.file.type)?.startsWith("image/")?"camera":"film")}</div><div class="file-detail"><strong></strong><span></span><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div><p class="file-error" hidden></p></div><button type="button" class="icon-button">${icon("x")}</button><span class="file-indicator" hidden></span>`;
+    row.innerHTML=`<div class="file-preview"><span>${mediaType(item.file.name,item.file.type)?.startsWith("image/")?"Photo":"Video"}</span></div><div class="file-detail"><strong></strong><span></span><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div><p class="file-error" hidden></p></div><button type="button" class="remove-button">Remove</button>`;
     row.querySelector("strong").textContent=item.file.name;
     row.querySelector("strong").title=item.file.name;
     if(mediaType(item.file.name,item.file.type)?.startsWith("image/")) {
@@ -62,11 +63,10 @@ function renderItem(item) {
     rows.set(item.id,row);ui.list.append(row);
   }
   const detail=row.querySelector(".file-detail");
-  detail.querySelector("span").textContent=item.status==="done"?"Saved to the wedding album":item.status==="uploading"?`Uploading · ${item.progress}%`:size(item.file.size);
+  detail.querySelector("span").textContent=item.status==="done"?"Uploaded":item.status==="uploading"?`Uploading · ${item.progress}%`:size(item.file.size);
   const track=row.querySelector(".progress-track");track.hidden=item.status!=="uploading";track.setAttribute("aria-valuenow",String(item.progress));track.firstElementChild.style.width=`${item.progress}%`;
   const error=row.querySelector(".file-error");error.hidden=!item.error;error.textContent=item.error||"";
   row.querySelector("button").hidden=busy||item.status==="done";
-  const indicator=row.querySelector(".file-indicator");indicator.hidden=!busy&&item.status!=="done";indicator.innerHTML=item.status==="done"?icon("check","green"):icon("loader","spin");
 }
 
 function addFiles(files) {
@@ -129,9 +129,8 @@ async function loadConfig() {
   configFailed=false;ui.refresh.disabled=true;updateControls();
   try {
     config=await api("config");
-    byId("wedding-title").textContent=config.title;document.title=`${config.title} · Share your moments`;
-    byId("wedding-date").textContent=config.date?new Date(`${config.date}T12:00:00`).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"A day to remember";
-    byId("wedding-message").textContent=config.message;
+    const title=config.title.replace(/\bWedding\b/g,"wedding");byId("wedding-title").textContent=title;document.title=`${title} · Photos and videos`;
+    byId("wedding-date").textContent=config.date?new Date(`${config.date}T12:00:00`).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
   } catch {config=null;configFailed=true;}
   finally {ui.refresh.disabled=false;updateControls();}
 }
